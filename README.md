@@ -18,7 +18,7 @@ npm test    # tests de la procédure et de l'interprétation, Node 20 ou plus
 ## Méthode
 
 - **Volume** : l'utilisateur règle son appareil pour qu'un bruit de référence égale celui de ses mains frottées devant le nez, soit environ 65 dB SPL. C'est la même approche que celle d'[AudioCheck](https://audiocheck.net/testtones_hearingtestaudiogram.php). L'erreur peut atteindre 10 dB ou plus et décale toute la courbe ; la comparaison entre les deux oreilles y est moins sensible.
-- **Niveaux** : conversion en dB HL avec les seuils de référence d'un casque circum-aural (ISO 389-8). Ces valeurs, dans `js/audio.js`, ont été saisies de mémoire et restent à vérifier dans la norme. Niveaux de 0 dB HL à 70, 75 ou 80 dB HL selon la fréquence.
+- **Niveaux** : conversion en dB HL avec les seuils de référence d'un casque circum-aural ([ISO 389-8:2004, tableau 1](https://cdn.standards.iteh.ai/samples/32440/ca6276e1fc9748fda64b44bfa3b0a661/ISO-389-8-2004.pdf), Sennheiser HDA 200). Un autre casque s'en écarte, surtout dans les aigus. Niveaux de 0 dB HL à 70, 75 ou 80 dB HL selon la fréquence.
 - **Seuil** : méthode de Hughson-Westlake. On descend de 10 dB après un son entendu, on remonte de 5 dB après un son manqué ; le seuil est le niveau entendu deux fois en remontant.
 - **Fiabilité** : silences aléatoires, présentations muettes, comptage des appuis hors délai et, en mode complet, seconde mesure à 1 000 Hz.
 - **Classes** : moyenne à 500, 1 000, 2 000 et 4 000 Hz, bornes du BIAP (20, 40, 70, 90 dB).
