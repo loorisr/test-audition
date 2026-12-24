@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test de l’audition</title>
+<meta name="description" content="Testez votre audition au casque, oreille par oreille, et obtenez votre audiogramme. Gratuit, sans inscription, rien n’est envoyé.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<noscript><p class="notice">Ce test a besoin de JavaScript pour produire les sons.</p></noscript>
+
+<main>
+
+<section class="screen" id="home">
+  <div class="hero">
+    <div class="hero-text">
+      <h1 tabindex="-1">Testez votre audition</h1>
+      <p class="lead">Un casque, une pièce calme et quelques minutes. Vous appuyez quand vous entendez un son ; vous obtenez l’audiogramme de chaque oreille.</p>
+      <button class="primary" data-go="prepare">Commencer le test</button>
+      <p class="small">Vos résultats restent dans votre navigateur. Rien n’est envoyé.</p>
+    </div>
+    <svg class="poster" viewBox="0 0 600 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Un casque audio vu de face, l’oreille droite sur fond rouge, l’oreille gauche sur fond bleu">
+      <path class="fill-R" d="M-600 -400h900v1600h-900z"/><path class="fill-L" d="M300 -400h900v1600h-900z"/>
+      <clipPath id="half-R"><path d="M-600 -400h900v1600h-900z"/></clipPath><clipPath id="half-L"><path d="M300 -400h900v1600h-900z"/></clipPath>
+      <g fill="none" stroke="#fff" stroke-width="16" opacity=".16">
+        <g clip-path="url(#half-R)"><circle cx="112" cy="404" r="150"/><circle cx="112" cy="404" r="215"/><circle cx="112" cy="404" r="280"/></g>
+        <g clip-path="url(#half-L)"><circle cx="488" cy="404" r="150"/><circle cx="488" cy="404" r="215"/><circle cx="488" cy="404" r="280"/></g>
+      </g>
+      <path d="M110 330C110 190 190 104 300 104S490 190 490 330" fill="none" stroke="#fff" stroke-width="42" stroke-linecap="round"/>
+      <path d="M128 330C128 200 202 122 300 122S472 200 472 330" fill="none" stroke="#d9d4dc" stroke-width="10"/>
+      <path d="M95 300h30v70H95zM475 300h30v70h-30z" fill="#a9a2ae"/>
+      <rect x="60" y="322" width="78" height="164" rx="36" fill="#fff"/><rect x="462" y="322" width="78" height="164" rx="36" fill="#fff"/>
+      <path d="M60 404h78v46a36 36 0 0 1-36 36h-6a36 36 0 0 1-36-36zM462 404h78v46a36 36 0 0 1-36 36h-6a36 36 0 0 1-36-36z" fill="#e6e2e9"/>
+      <rect x="132" y="312" width="44" height="184" rx="22" fill="#241f29"/><rect x="424" y="312" width="44" height="184" rx="22" fill="#241f29"/>
+      <g fill="#fff" font-size="26" font-weight="650" text-anchor="middle"><text x="150" y="560">Droite</text><text x="450" y="560">Gauche</text></g>
+    </svg>
+  </div>
+
+  <div class="band" id="history" hidden>
+    <h2>Vos tests précédents</h2>
+    <ul id="history-list"></ul>
+  </div>
+
+  <div class="band columns">
+    <div>
+      <h2>Ce que le test mesure</h2>
+      <p>Le son le plus faible que vous percevez, des graves aux aigus, une oreille après l’autre. C’est le principe de l’audiométrie tonale pratiquée par les ORL et les audioprothésistes.</p>
+    </div>
+    <div>
+      <h2>Ce qu’il ne remplace pas</h2>
+      <p>Votre casque n’est pas un appareil médical étalonné : les résultats sont des estimations, pas un diagnostic. En cas de doute, faites contrôler votre audition même si ce test est rassurant.</p>
+    </div>
+    <div>
+      <h2>Quand consulter sans attendre</h2>
+      <p>Une baisse d’audition brutale, surtout d’un seul côté, est une urgence : voyez un médecin le jour même. Consultez aussi vite en cas de vertiges, de douleur ou d’écoulement.</p>
+    </div>
+  </div>
+</section>
+
+<section class="screen step" id="prepare" hidden>
+  <p class="where">Préparation, étape 1 sur 3</p>
+  <h1 tabindex="-1">Installez-vous</h1>
+  <ul class="checks">
+    <li>Branchez un casque ou des écouteurs. Un modèle filaire est préférable : certains modèles Bluetooth coupent les sons très faibles.</li>
+    <li>Choisissez une pièce silencieuse, sans ventilation ni télévision.</li>
+    <li>Désactivez les notifications, l’égaliseur et les améliorations sonores.</li>
+    <li>Retirez vos appareils auditifs avant de mettre le casque.</li>
+  </ul>
+  <form id="options">
+    <fieldset>
+      <legend>Durée</legend>
+      <label class="choice"><input type="radio" name="mode" id="mode-full" value="full" checked><span><b>Complet, environ 10 minutes</b> 8 fréquences de 250 à 8 000 Hz, avec contrôle de fiabilité</span></label>
+      <label class="choice"><input type="radio" name="mode" id="mode-quick" value="quick"><span><b>Rapide, environ 5 minutes</b> 4 fréquences, celles de la parole</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>Commencer par</legend>
+      <p class="small">Si une oreille entend mieux, commencez par elle.</p>
+      <label class="choice"><input type="radio" name="ear" id="ear-r" value="R" checked><span><b>L’oreille droite</b></span></label>
+      <label class="choice"><input type="radio" name="ear" id="ear-l" value="L"><span><b>L’oreille gauche</b></span></label>
+    </fieldset>
+  </form>
+  <div class="actions"><button class="primary" data-go="volume">Régler le volume</button><button data-go="home">Retour</button></div>
+</section>
+
+<section class="screen step" id="volume" hidden>
+  <p class="where">Préparation, étape 2 sur 3</p>
+  <h1 tabindex="-1">Réglez le volume</h1>
+  <p class="lead">Vos mains servent de référence : frottées vivement, elles produisent un bruit d’environ 65 décibels.</p>
+  <ol class="steps">
+    <li><b>Baissez le volume</b> de votre appareil, à un quart environ.</li>
+    <li><b>Sans casque,</b> frottez vos paumes vite et fermement devant votre nez. Retenez la force de ce bruit.</li>
+    <li><b>Avec le casque,</b> écoutez le bruit de référence et montez le volume de l’appareil jusqu’à retrouver la même force. Recommencez au besoin.</li>
+  </ol>
+  <button id="noise" class="toggle" aria-pressed="false">Écouter le bruit de référence</button>
+  <p class="warn">Ensuite, ne touchez plus au volume jusqu’à la fin : toute la mesure en dépend.</p>
+  <div class="actions"><button class="primary" data-go="sides">Le volume est réglé</button><button data-go="prepare">Retour</button></div>
+</section>
+
+<section class="screen step" id="sides" hidden>
+  <p class="where">Préparation, étape 3 sur 3</p>
+  <h1 tabindex="-1">Vérifiez les côtés</h1>
+  <p class="lead">Un bruit va passer dans une seule oreille. Dites laquelle.</p>
+  <button id="side-play" class="toggle">Écouter</button>
+  <div class="side-answers" id="side-answers" hidden>
+    <button data-side="L">À gauche</button>
+    <button data-side="R">À droite</button>
+    <button data-side="both">Des deux côtés</button>
+    <button data-side="none">Je n’entends rien</button>
+  </div>
+  <p id="side-message" role="status"></p>
+  <div class="actions"><button class="primary" id="start" disabled>Lancer le test</button><button data-go="volume">Retour</button><button class="link" id="side-skip">Passer cette vérification</button></div>
+</section>
+
+<section class="screen" id="test" hidden>
+  <svg class="rings" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#fff" stroke-width="2.500"><circle r="16"/><circle r="27"/><circle r="38"/><circle r="49"/><circle r="60"/><circle r="71"/></g></svg>
+  <header>
+    <div>
+      <h1 id="test-ear" tabindex="-1"></h1>
+      <p id="test-count"></p>
+    </div>
+    <div class="test-tools"><button id="pause">Pause</button><button id="quit">Arrêter</button></div>
+  </header>
+  <div class="stage" id="stage-intro">
+    <p id="intro-text"></p>
+    <button class="big" id="go">Je suis prêt·e</button>
+  </div>
+  <div class="stage" id="stage-press" hidden>
+    <button class="big" id="heard">J’entends</button>
+    <p>Appuyez dès que vous percevez un son, même très faible. La barre d’espace marche aussi.</p>
+  </div>
+  <div class="stage" id="stage-pause" hidden>
+    <p id="pause-text"></p>
+    <button class="big" id="resume">Reprendre</button>
+  </div>
+  <progress id="bar" max="1" value="0" aria-label="Avancement du test"></progress>
+</section>
+
+<section class="screen" id="result" hidden>
+  <div class="result-head">
+    <h1 tabindex="-1">Votre audition</h1>
+    <p id="result-meta"></p>
+  </div>
+  <div class="ears" id="ears"></div>
+  <div class="band result-grid">
+    <figure>
+      <h2>Audiogramme</h2>
+      <p class="legend"><span class="key key-R">Oreille droite</span><span class="key key-L">Oreille gauche</span></p>
+      <div class="chart"><svg id="audiogram" role="img" aria-label="Audiogramme des deux oreilles ; les valeurs figurent dans le tableau"></svg><div class="tip" id="tip" hidden></div></div>
+      <figcaption class="small">Plus un point est bas, plus le son a dû être fort pour être entendu. Une flèche indique un son non entendu au niveau maximal du test.</figcaption>
+    </figure>
+    <div>
+      <h2>Ce que cela indique</h2>
+      <div id="messages"></div>
+      <h2>Fiabilité</h2>
+      <div id="reliability"></div>
+      <p class="small">Estimation réalisée avec un matériel non étalonné. Ce résultat n’est pas un diagnostic ; seul un professionnel de santé peut en poser un.</p>
+    </div>
+  </div>
+  <div class="band thresholds">
+    <h2>Seuils mesurés</h2>
+    <table><thead><tr><th scope="col">Fréquence</th><th scope="col">Droite</th><th scope="col">Gauche</th></tr></thead><tbody id="table"></tbody></table>
+    <p class="small">Niveaux en dB HL : 0 dB correspond au seuil moyen de jeunes adultes à l’audition normale. La moyenne affichée porte sur 500, 1 000, 2 000 et 4 000 Hz, comme dans la classification du BIAP.</p>
+    <div class="actions"><button class="primary" id="print">Imprimer ou enregistrer en PDF</button><button id="csv">Télécharger les valeurs (CSV)</button><button data-go="prepare">Refaire un test</button><button data-go="home">Accueil</button></div>
+  </div>
+</section>
+
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
