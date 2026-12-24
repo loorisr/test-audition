@@ -17,6 +17,7 @@ export class ThresholdSearch {
     this.everHeard = false;
     this.ascending = false; // le niveau courant a-t-il été atteint en remontant ?
     this.hits = new Map(); // niveau -> réponses comptant pour le seuil
+    this.tally = new Map(); // niveau -> { played, heard }, toutes présentations confondues
     this.missesAtMax = 0;
     this.result = null; // { level, status: 'ok' | 'floor' | 'none' | 'unstable' }
   }
@@ -28,6 +29,10 @@ export class ThresholdSearch {
   answer(heard) {
     if (this.done) return;
     this.trials++;
+    const t = this.tally.get(this.level) || { played: 0, heard: 0 };
+    t.played++;
+    if (heard) t.heard++;
+    this.tally.set(this.level, t);
     if (heard) this.#heard();
     else this.#missed();
     if (!this.done && this.trials >= MAX_TRIALS) this.#giveUp();
@@ -57,9 +62,17 @@ export class ThresholdSearch {
     this.ascending = this.everHeard;
   }
 
-  // Réponses trop incohérentes pour converger : meilleur candidat, signalé comme tel.
+  // Réponses trop incohérentes pour converger. On retient le niveau que contredisent
+  // le moins de réponses (entendu en dessous, manqué à ce niveau ou au-dessus) : une
+  // réponse isolée, donnée par hasard à un niveau très faible, pèse alors peu.
   #giveUp() {
-    const levels = [...this.hits.keys()].sort((a, b) => a - b);
-    this.result = { level: levels[0] ?? this.level, status: 'unstable' };
+    const levels = [...this.tally.keys()].sort((a, b) => a - b);
+    const errors = levels.map((candidate) => {
+      let n = 0;
+      for (const [level, { played, heard }] of this.tally) n += level < candidate ? heard : played - heard;
+      return n;
+    });
+    const level = levels[errors.indexOf(Math.min(...errors))]; // à égalité, le plus bas
+    this.result = { level, status: 'unstable' };
   }
 }

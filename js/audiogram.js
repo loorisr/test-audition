@@ -13,6 +13,7 @@ export function levelText(t) {
   if (!t) return '–';
   if (t.status === 'none') return `> ${t.level} dB`;
   if (t.status === 'floor') return `≤ ${t.level} dB`;
+  if (t.status === 'unstable') return `${t.level} dB, incertain`;
   return `${t.level} dB`;
 }
 

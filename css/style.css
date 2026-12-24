@@ -110,7 +110,8 @@ fieldset .small { grid-column: 1 / -1; margin-top: -6px; }
 .toggle[aria-pressed=true] { background: var(--left); border-color: var(--left); color: #fff; }
 .warn { font-weight: 650; }
 .side-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
-#side-message:empty { display: none; }
+#side-message:empty, #volume-help:empty { display: none; }
+#volume-help { display: grid; gap: 12px; justify-items: start; }
 
 /* Test : l'écran prend la couleur de l'oreille testée */
 #test:not([hidden]) {

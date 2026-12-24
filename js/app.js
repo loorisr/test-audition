@@ -1,7 +1,7 @@
 import { Player } from './audio.js';
 import { Session, Aborted } from './session.js';
 import { drawAudiogram, hz, levelText } from './audiogram.js';
-import { EARS, EAR_NAME, GRADES, findings, reliability } from './analysis.js';
+import { EARS, EAR_NAME, findings, reliability } from './analysis.js';
 
 const $ = (id) => document.getElementById(id);
 const player = new Player();
@@ -14,6 +14,7 @@ function show(id) {
   player.stop();
   setNoise(false);
   if (id === 'home') renderHistory();
+  if (id === 'prepare') resetVolume();
   if (id === 'sides') resetSides();
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   scrollTo(0, 0);
@@ -32,8 +33,34 @@ $('noise').addEventListener('click', async () => {
   if (on) {
     await player.unlock();
     player.noise();
+    for (const b of ['volume-ok', 'volume-low']) $(b).disabled = false;
+    $('volume-hint').hidden = true;
   } else player.stop();
   setNoise(on);
+});
+
+// Sans écoute du bruit de référence, les niveaux mesurés n'ont aucun sens.
+let lowVolume = false;
+function resetVolume() {
+  lowVolume = false;
+  for (const b of ['volume-ok', 'volume-low']) $(b).disabled = true;
+  $('volume-hint').hidden = false;
+  $('volume-help').replaceChildren();
+}
+$('volume-ok').addEventListener('click', () => {
+  lowVolume = false;
+  show('sides');
+});
+$('volume-low').addEventListener('click', () => {
+  const go = node('button', 'Continuer quand même');
+  go.addEventListener('click', () => {
+    lowVolume = true;
+    show('sides');
+  });
+  $('volume-help').replaceChildren(
+    node('p', 'Vérifiez que la limite de volume de votre appareil est désactivée et que le volume du casque lui-même est au maximum, ou essayez un autre casque. Sinon, le test exagérera la perte ; le résultat le signalera.'),
+    go,
+  );
 });
 
 /* ---------- Vérification des côtés ---------- */
@@ -121,7 +148,7 @@ async function startTest() {
   keepAwake(true);
   session = new Session({ player, mode: options.get('mode'), firstEar: options.get('ear'), hooks });
   try {
-    const record = await session.run();
+    const record = { ...(await session.run()), lowVolume };
     save(record);
     showResult(record);
   } catch (e) {
@@ -148,6 +175,8 @@ $('heard').addEventListener('pointerdown', () => session?.press());
 $('heard').addEventListener('click', (e) => { if (e.detail === 0) session?.press(); }); // lecteurs d'écran
 $('heard').addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
+  // Entrée maintenue : le navigateur répéterait le clic, donc la réponse.
+  if (session && e.key === 'Enter' && e.repeat) e.preventDefault();
   if (e.code !== 'Space' || !testing() || $('test').querySelector('header').contains(e.target)) return;
   e.preventDefault();
   if (e.repeat) return;
@@ -181,6 +210,11 @@ $('quit').addEventListener('click', () => {
   session.abort();
   introResolve?.();
 });
+addEventListener('beforeunload', (e) => {
+  if (!session) return;
+  e.preventDefault();
+  e.returnValue = ''; // anciens navigateurs
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     pauseTest('Test mis en pause parce que la page n’était plus affichée.');
@@ -212,7 +246,7 @@ function showResult(record) {
     const box = node('div', null, e);
     const avg = node('p', avgText(s), 'avg');
     avg.append(node('small', ' dB'));
-    box.append(node('p', `${EAR_NAME[e]}, seuil moyen`), avg, node('p', GRADES[s.grade].label + (s.atLeast ? ' au moins' : ''), 'grade'));
+    box.append(node('p', `${EAR_NAME[e]}, seuil moyen`), avg, node('p', s.label + (s.atLeast ? ' au moins' : ''), 'grade'));
     return box;
   }));
 

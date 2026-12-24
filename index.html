@@ -97,7 +97,9 @@
   </ol>
   <button id="noise" class="toggle" aria-pressed="false">Écouter le bruit de référence</button>
   <p class="warn">Ensuite, ne touchez plus au volume jusqu’à la fin : toute la mesure en dépend.</p>
-  <div class="actions"><button class="primary" data-go="sides">Le volume est réglé</button><button data-go="prepare">Retour</button></div>
+  <div class="actions"><button class="primary" id="volume-ok" disabled>Le volume est réglé</button><button id="volume-low" disabled>Au maximum, c’est encore trop faible</button><button data-go="prepare">Retour</button></div>
+  <p class="small" id="volume-hint">Écoutez d’abord le bruit de référence.</p>
+  <div id="volume-help" role="status"></div>
 </section>
 
 <section class="screen step" id="sides" hidden>

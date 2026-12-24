@@ -123,7 +123,12 @@ export class Session {
         }
         const previous = ears[ear][freq];
         if (previous) diffs[ear] = Math.abs(previous.level - search.result.level);
-        if (!previous || search.result.level < previous.level) ears[ear][freq] = search.result;
+        // Seconde mesure : on garde la plus sûre, sinon la meilleure.
+        const unsure = (t) => t.status === 'unstable';
+        const better = previous && (unsure(previous) === unsure(search.result)
+          ? search.result.level < previous.level
+          : unsure(previous));
+        if (!previous || better) ears[ear][freq] = search.result;
         start = Math.max(30, search.result.level + 15);
         done++;
       }
